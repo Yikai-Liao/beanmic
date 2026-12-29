@@ -150,8 +150,14 @@ pub async fn scan_beans(
                 .get("Name")
                 .and_then(owned_string)
                 .unwrap_or_default();
-            let Some(rssi) = properties.get("RSSI").and_then(owned_i16) else {
-                continue;
+            let connected = properties
+                .get("Connected")
+                .and_then(|v| bool::try_from(v.clone()).ok())
+                == Some(true);
+            let rssi = match properties.get("RSSI").and_then(owned_i16) {
+                Some(r) => r,
+                None if connected => 0,
+                None => continue,
             };
             let uuids = properties
                 .get("UUIDs")

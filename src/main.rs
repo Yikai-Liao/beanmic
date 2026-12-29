@@ -101,10 +101,16 @@ async fn main() -> Result<()> {
             }
             let b = beans.into_iter().next().context("no bean found")?;
             let mut s = ble::D3200Session::connect(&c, &b.object_path, &b.adapter_path).await?;
-            s.handshake().await?;
-            let i = s.device_info().await?.context("device info unavailable")?;
-            println!("DeviceInfo: {i:#?}");
-            println!("Files: {:#?}", s.list_files().await?)
+            let res: Result<()> = async {
+                s.handshake().await?;
+                let i = s.device_info().await?.context("device info unavailable")?;
+                println!("DeviceInfo: {i:#?}");
+                println!("Files: {:#?}", s.list_files().await?);
+                Ok(())
+            }
+            .await;
+            s.link.disconnect().await;
+            res?;
         }
         Command::TestLive {
             mac,

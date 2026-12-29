@@ -290,7 +290,7 @@ impl BeanMicDaemon {
                                 let (fid, proven) = wait_recording_file(
                                     &mut session,
                                     &mut packets,
-                                    Duration::from_millis(2500),
+                                    Duration::from_millis(800),
                                 )
                                 .await?;
                                 if proven {
@@ -429,14 +429,15 @@ impl BeanMicDaemon {
                                                         vinput = act.vinput_recording,
                                                         "Auto-wake: capture client active, waking bean..."
                                                     );
+                                                    let wake_t0 = Instant::now();
                                                     session.start_recording().await?;
                                                     started_by_us = true;
                                                     manual_hold = false;
-                                                    session_started_at = Some(Instant::now());
+                                                    session_started_at = Some(wake_t0);
                                                     let (fid, proven) = wait_recording_file(
                                                         &mut session,
                                                         &mut packets,
-                                                        Duration::from_millis(2500),
+                                                        Duration::from_millis(800),
                                                     )
                                                     .await?;
                                                     if proven {
@@ -450,6 +451,12 @@ impl BeanMicDaemon {
                                                     session.start_realtime_stream(fid).await?;
                                                     streaming_file_id = Some(fid);
                                                     last_frame_at = Some(Instant::now());
+                                                    tracing::info!(
+                                                        file_id = fid,
+                                                        proven_1a06 = proven,
+                                                        wake_ms = wake_t0.elapsed().as_millis(),
+                                                        "Auto-wake: realtime stream requested"
+                                                    );
                                                     dirty = true;
                                                 }
                                             } else if streaming_file_id.is_some()

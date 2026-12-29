@@ -49,7 +49,7 @@ enum Command {
         no_auto_delete: bool,
         #[arg(long)]
         no_auto_wake: bool,
-        #[arg(long, default_value_t = 3)]
+        #[arg(long, default_value_t = 180)]
         idle_stop_secs: u64,
         #[arg(long)]
         no_tray: bool,

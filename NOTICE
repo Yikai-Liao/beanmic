@@ -1,0 +1,9 @@
+beanmic-linux
+Copyright 2026 Yikai Liao
+
+This product includes protocol definitions, frame layouts, cryptographic handshake
+and decryption logic, and device-management policies ported to Rust for Linux from:
+
+- forrestchang/beanmic (https://github.com/forrestchang/beanmic), Apache License 2.0
+- imraywang/openbean (OpenBeanKit, https://github.com/imraywang/openbean), Apache License 2.0
+- tacshi/Soundcore protocol notes (https://github.com/tacshi/Soundcore)

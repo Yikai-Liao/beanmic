@@ -207,12 +207,6 @@ impl BeanMicDaemon {
                     found = ble::scan_beans(&conn, Duration::from_secs(5), pinned.as_deref()) => found,
                     _ = tokio::signal::ctrl_c() => break,
                     _ = terminate.recv() => break,
-                    Ok(()) = activity_rx.changed() => {
-                        flags.active_clients = activity_rx.borrow().pipewire_clients;
-                        flags.is_default_mic = mic.is_default();
-                        write_status(&path, false, false, &cfg, None, flags)?;
-                        continue;
-                    }
                     action = rx.recv() => {
                         match action {
                             Some(TrayAction::Quit) | None => break,
@@ -233,15 +227,19 @@ impl BeanMicDaemon {
                     }
                 };
 
-                let choice = found.ok().and_then(|v| {
-                    v.into_iter().find(|b| {
+                let choice = match found {
+                    Ok(v) => v.into_iter().find(|b| {
                         pinned.as_deref().is_none_or(|m| {
                             b.adv_mac
                                 .as_deref()
                                 .is_some_and(|x| x.eq_ignore_ascii_case(m))
                         })
-                    })
-                });
+                    }),
+                    Err(err) => {
+                        tracing::warn!(%err, "BLE scan error");
+                        None
+                    }
+                };
 
                 if let Some(bean) = choice {
                     if pinned.is_none() {

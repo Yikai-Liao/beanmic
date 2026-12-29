@@ -16,6 +16,8 @@ pub struct TrayState {
     pub case_battery: Option<u8>,
     pub always_on: bool,
     pub auto_delete: bool,
+    pub auto_wake: bool,
+    pub is_default_mic: bool,
     pub source_name: String,
 }
 
@@ -24,6 +26,8 @@ pub enum TrayAction {
     ToggleRecording,
     ToggleAlwaysOn,
     ToggleAutoDelete,
+    ToggleAutoWake,
+    ToggleDefaultMic,
     Reconnect,
     Quit,
 }
@@ -154,6 +158,24 @@ impl Tray for BeanMicTray {
                 activate: Box::new({
                     let tx = self.tx.clone();
                     move |_| Self::send(&tx, TrayAction::ToggleAutoDelete)
+                }),
+                ..Default::default()
+            }),
+            MenuItem::Checkmark(CheckmarkItem {
+                label: "自动按需唤醒（应用开麦时启动）".to_string(),
+                checked: self.state.auto_wake,
+                activate: Box::new({
+                    let tx = self.tx.clone();
+                    move |_| Self::send(&tx, TrayAction::ToggleAutoWake)
+                }),
+                ..Default::default()
+            }),
+            MenuItem::Checkmark(CheckmarkItem {
+                label: "设为系统默认麦克风".to_string(),
+                checked: self.state.is_default_mic,
+                activate: Box::new({
+                    let tx = self.tx.clone();
+                    move |_| Self::send(&tx, TrayAction::ToggleDefaultMic)
                 }),
                 ..Default::default()
             }),

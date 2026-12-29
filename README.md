@@ -6,7 +6,8 @@
 
 - **单二进制 Rust 常驻进程**：零 Python、零 GC 抖动、纯 Rust `zbus` 直连 BlueZ 系统总线，动态加载系统 `libopus.so.0`。
 - **48 kHz 全频带（64 kbps）单声道 Opus 实时流**：通过 PipeWire `module-pipe-source` 暴露为原生系统麦克风，**不降级你电脑的蓝牙 A2DP 耳机/音箱音质**。
-- **纯 D-Bus 系统托盘（SNI / `ksni`）**：原生显示在 Waybar / Mandara Shell / KDE / GNOME（AppIndicator）顶栏，图标颜色区分状态（灰=搜索/断开、绿=已连待机、红=收音推流中），左/右键菜单直接看电量、固件、切换常驻模式、手动启停收音或重连。
+- **默认自动按需唤醒（省电且无需按豆子）**：平时豆子保持微安级 BLE 待机，只要任意应用（如 `fcitx5-vinput` 按 `Alt+S`、腾讯会议开麦、飞书会议、Chrome 等）开始采集 `BeanMic (soundcore Work)`，自动远程唤醒豆子推流；采集结束后延迟 `--idle-stop-secs`（默认 3 秒）自动停录回待机并清理临时录音。
+- **纯 D-Bus 系统托盘（SNI / `ksni`）**：原生显示在 Waybar / Mandara Shell / KDE / GNOME（AppIndicator）顶栏，图标颜色区分状态（灰=搜索/断开、绿=已连按需待机、红=收音推流中），菜单支持查看电量/固件、切换**自动按需唤醒**、随时切换**设为系统默认麦克风**、常驻模式或手动启停收音。
 - **抗 BLE 随机地址轮换**：通过厂商广播内稳定 MAC（`--mac`）锁定你自己的豆子，旁边有同事的同款设备也不会连错。
 - **不破坏手机飞书绑定**：实测固件 `04.92` 免认证直通；若为 `05.00+` 固件，支持读取 `$BEANMIC_AUTH_FILE` 或 `~/.local/share/beanmic/d3200-auth.json` 完成 `0B/8B` 连接认证。
 - **安全自动清理临时录音**：仅自动删除本次明确新建（`1A/06` 通知且时长匹配）的短录音，绝不误删既有录音。

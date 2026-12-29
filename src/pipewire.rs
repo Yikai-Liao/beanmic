@@ -197,6 +197,36 @@ impl PipeWireVirtualMic {
         })
     }
 
+    pub fn set_as_default(&mut self, enable: bool) {
+        if enable {
+            if self.previous_default.is_none() {
+                self.previous_default = std::process::Command::new("pactl")
+                    .arg("get-default-source")
+                    .output()
+                    .ok()
+                    .filter(|o| o.status.success())
+                    .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_owned())
+                    .filter(|s| s != &self.source_name);
+            }
+            let _ = std::process::Command::new("pactl")
+                .args(["set-default-source", &self.source_name])
+                .status();
+        } else if let Some(previous) = self.previous_default.take() {
+            let _ = std::process::Command::new("pactl")
+                .args(["set-default-source", &previous])
+                .status();
+        }
+    }
+    pub fn is_default(&self) -> bool {
+        std::process::Command::new("pactl")
+            .arg("get-default-source")
+            .output()
+            .ok()
+            .is_some_and(|o| {
+                o.status.success() && String::from_utf8_lossy(&o.stdout).trim() == self.source_name
+            })
+    }
+
     pub fn push_samples(&self, samples: &[f32]) {
         self.ring.lock().unwrap().push_samples(samples);
     }

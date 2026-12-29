@@ -1,3 +1,4 @@
+pub mod activity;
 pub mod ble;
 pub mod daemon;
 pub mod opus;
@@ -46,6 +47,10 @@ enum Command {
         gain: f32,
         #[arg(long)]
         no_auto_delete: bool,
+        #[arg(long)]
+        no_auto_wake: bool,
+        #[arg(long, default_value_t = 3)]
+        idle_stop_secs: u64,
         #[arg(long)]
         no_tray: bool,
         #[arg(long, default_value = "beanmic_soundcore")]
@@ -240,6 +245,8 @@ async fn main() -> Result<()> {
             set_default,
             gain,
             no_auto_delete,
+            no_auto_wake,
+            idle_stop_secs,
             no_tray,
             source_name,
             description,
@@ -252,6 +259,8 @@ async fn main() -> Result<()> {
                 set_default,
                 gain,
                 auto_delete: !no_auto_delete,
+                auto_wake: !no_auto_wake,
+                idle_stop_secs,
                 no_tray,
                 source_name,
                 description,
